@@ -268,3 +268,17 @@ func TestConversationContextOnMessages(t *testing.T) {
 		t.Errorf("got %+v", v.ConversationContext)
 	}
 }
+
+// account_settings_update sends value.timestamp as a JSON number, while
+// messaging_handovers sends it as a string: both must parse.
+func TestValueObjectTimestampNumberOrString(t *testing.T) {
+	for _, raw := range []string{`{"timestamp":1796654448}`, `{"timestamp":"1796654448"}`} {
+		var v ValueObject
+		if err := json.Unmarshal([]byte(raw), &v); err != nil {
+			t.Fatalf("unmarshal %s: %v", raw, err)
+		}
+		if v.Timestamp != "1796654448" {
+			t.Fatalf("unmarshal %s: got %q", raw, v.Timestamp)
+		}
+	}
+}

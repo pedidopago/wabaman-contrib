@@ -155,7 +155,7 @@ type ValueObject struct {
 	Sender        *HandoverSenderObject    `json:"sender,omitempty"`
 	Recipient     *HandoverRecipientObject `json:"recipient,omitempty"`
 	Type          HandoverType             `json:"type,omitempty"`
-	Timestamp     string                   `json:"timestamp,omitempty"`
+	Timestamp     Timestamp                `json:"timestamp,omitempty"`
 	ControlPassed *HandoverControlObject   `json:"control_passed,omitempty"`
 	ControlTaken  *HandoverControlObject   `json:"control_taken,omitempty"`
 
