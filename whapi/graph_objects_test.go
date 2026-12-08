@@ -282,3 +282,17 @@ func TestValueObjectTimestampNumberOrString(t *testing.T) {
 		}
 	}
 }
+
+func TestValueObjectAccountRestriction(t *testing.T) {
+	var v ValueObject
+	err := json.Unmarshal([]byte(`{"event":"ACCOUNT_RESTRICTION","violation_info":{"violation_type":"DIRECT_SEND_UTILITY_CATEGORY_ABUSE_STRIKE_1"},"restriction_info":[{"restriction_type":"RESTRICTED_DIRECT_SEND_UTILITY_TEMPLATES","expiration":1767225600}]}`), &v)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if AccountUpdateEvent(v.Event) != AccountUpdateAccountRestriction || v.ViolationInfo == nil ||
+		v.ViolationInfo.ViolationType != "DIRECT_SEND_UTILITY_CATEGORY_ABUSE_STRIKE_1" ||
+		len(v.RestrictionInfo) != 1 || v.RestrictionInfo[0].RestrictionType != "RESTRICTED_DIRECT_SEND_UTILITY_TEMPLATES" ||
+		v.RestrictionInfo[0].Expiration != "1767225600" {
+		t.Fatalf("decoded %+v %+v", v.ViolationInfo, v.RestrictionInfo)
+	}
+}
