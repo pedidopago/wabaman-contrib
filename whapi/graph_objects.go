@@ -143,6 +143,10 @@ type ValueObject struct {
 	// PartnerClientCertificationInfo is set on
 	// PARTNER_CLIENT_CERTIFICATION_STATUS_UPDATE.
 	PartnerClientCertificationInfo *PartnerClientCertificationInfoObject `json:"partner_client_certification_info,omitempty"`
+	// ViolationInfo and RestrictionInfo are set on ACCOUNT_RESTRICTION;
+	// RestrictionInfo only while a restriction is active.
+	ViolationInfo   *ViolationInfoObject    `json:"violation_info,omitempty"`
+	RestrictionInfo []RestrictionInfoObject `json:"restriction_info,omitempty"`
 
 	// Conversation Routing.
 
@@ -994,7 +998,26 @@ const (
 	// a partner-led business verification (PLBV) submission, in
 	// ValueObject.PartnerClientCertificationInfo.
 	AccountUpdatePartnerClientCertificationStatusUpdate AccountUpdateEvent = "PARTNER_CLIENT_CERTIFICATION_STATUS_UPDATE"
+	// AccountUpdateAccountRestriction reports a policy violation and, while one
+	// is active, a restriction (ValueObject.ViolationInfo, RestrictionInfo).
+	// Direct Send category misuse arrives here with DIRECT_SEND_* violation
+	// types (direct-send/integrity-and-content-guidelines).
+	AccountUpdateAccountRestriction AccountUpdateEvent = "ACCOUNT_RESTRICTION"
 )
+
+// ViolationInfoObject names the violation of an ACCOUNT_RESTRICTION event.
+type ViolationInfoObject struct {
+	ViolationType string `json:"violation_type,omitempty"`
+}
+
+// RestrictionInfoObject is one active restriction of an ACCOUNT_RESTRICTION
+// event, e.g. RESTRICTED_DIRECT_SEND_UTILITY_TEMPLATES.
+type RestrictionInfoObject struct {
+	RestrictionType string `json:"restriction_type,omitempty"`
+	// Expiration: Meta's docs show a placeholder, not a format; Timestamp
+	// takes a number or a string.
+	Expiration Timestamp `json:"expiration,omitempty"`
+}
 
 // PartnerClientCertificationStatus is the PLBV result.
 type PartnerClientCertificationStatus string
