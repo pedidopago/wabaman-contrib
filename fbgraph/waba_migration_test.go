@@ -355,3 +355,24 @@ func TestGetMigrationStatusAcceptsNumericIDs(t *testing.T) {
 		t.Errorf("destination currency = %q", out.DestinationWABA.Currency)
 	}
 }
+
+// The reasons are the only explanation Meta gives for a failed cut-over, and it
+// documents them as "a map" without a value type, so any shape must survive.
+func TestMigrationStatusFailureReasons(t *testing.T) {
+	for name, tc := range map[string]struct{ body, want string }{
+		"string values": {`{"id":"1","status":"FAILED_TO_COMPLETE","failure_reasons":{"PAYMENT":"no card"}}`, `{"PAYMENT":"no card"}`},
+		"nested values": {`{"id":"1","status":"FAILED_TO_COMPLETE","failure_reasons":{"PAYMENT":["a","b"]}}`, `{"PAYMENT":["a","b"]}`},
+		"null":          {`{"id":"1","status":"FAILED_TO_COMPLETE","failure_reasons":null}`, ""},
+		"absent":        {`{"id":"1","status":"COMPLETED"}`, ""},
+	} {
+		t.Run(name, func(t *testing.T) {
+			var out MigrationStatusResponse
+			if err := json.Unmarshal([]byte(tc.body), &out); err != nil {
+				t.Fatalf("unmarshal: %v", err)
+			}
+			if string(out.FailureReasons) != tc.want {
+				t.Errorf("failure_reasons = %s, want %s", out.FailureReasons, tc.want)
+			}
+		})
+	}
+}

@@ -98,6 +98,10 @@ type MigrationStatusResponse struct {
 	Status string `json:"status"`
 	// DestinationWABA is nil until Meta has created the clone.
 	DestinationWABA *MigrationDestinationWABA `json:"destination_waba,omitempty"`
+	// FailureReasons is Meta's failure_reasons map, naming the validators that
+	// failed a FAILED_TO_COMPLETE migration. Raw because Meta documents neither
+	// its keys nor its value type. Nil when absent or null.
+	FailureReasons json.RawMessage `json:"failure_reasons,omitempty"`
 }
 
 // UnmarshalJSON tolerates a numeric id here too: this is the polling path for a
@@ -108,6 +112,7 @@ func (r *MigrationStatusResponse) UnmarshalJSON(data []byte) error {
 		ID              json.RawMessage           `json:"id"`
 		Status          string                    `json:"status"`
 		DestinationWABA *MigrationDestinationWABA `json:"destination_waba"`
+		FailureReasons  json.RawMessage           `json:"failure_reasons"`
 	}
 	if err := json.Unmarshal(data, &shadow); err != nil {
 		return err
@@ -115,6 +120,10 @@ func (r *MigrationStatusResponse) UnmarshalJSON(data []byte) error {
 	r.ID = jsonScalarToString(shadow.ID)
 	r.Status = shadow.Status
 	r.DestinationWABA = shadow.DestinationWABA
+	r.FailureReasons = nil
+	if string(shadow.FailureReasons) != "null" {
+		r.FailureReasons = shadow.FailureReasons
+	}
 	return nil
 }
 
