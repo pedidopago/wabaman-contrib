@@ -39,6 +39,10 @@ type Client struct {
 	HTTPClient      *http.Client
 	AccessToken     string
 	GraphAPIVersion string // use this to override the default API version (check DefaultGraphAPIVersion)
+	// MessagingAccountID, when set, goes in every SendMessage body that does not
+	// carry its own (see MessageObject.MessagingAccountID). SendMarketingMessage
+	// ignores it: Meta does not document the field for /marketing_messages.
+	MessagingAccountID string
 
 	lastGraphError   *GraphError
 	lastErrorRawBody string
@@ -76,6 +80,11 @@ func (c *Client) SendMessage(ctx context.Context, phoneID string, msg *MessageOb
 		return nil, fmt.Errorf("message is nil")
 	}
 	msg.routeBSUIDRecipient()
+	if c.MessagingAccountID != "" && msg.MessagingAccountID == "" {
+		withAccount := *msg // a copy: the caller may reuse msg on another client
+		withAccount.MessagingAccountID = c.MessagingAccountID
+		msg = &withAccount
+	}
 
 	apiVersion := DefaultGraphAPIVersion
 	if c.GraphAPIVersion != "" {

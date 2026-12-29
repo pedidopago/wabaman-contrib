@@ -20,6 +20,10 @@ import (
 
 type MessageObject struct {
 	MessagingProduct string `json:"messaging_product"`
+	// MessagingAccountID is the Messaging account (the WABA ID) the send is
+	// billed to. Needed only when the token reaches more than one on the number.
+	// https://developers.facebook.com/documentation/business-messaging/whatsapp/account-model-evolution/messaging/
+	MessagingAccountID string `json:"messaging_account_id,omitempty"`
 	// To carries the recipient's phone number. Leave empty when addressing a
 	// BSUID recipient — use Recipient instead (see routeBSUIDRecipient).
 	To string `json:"to,omitempty"`
