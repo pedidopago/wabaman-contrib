@@ -1,6 +1,7 @@
 package fbgraph
 
 import (
+	"encoding/json"
 	"errors"
 	"strconv"
 	"strings"
@@ -101,6 +102,22 @@ type MessageContext struct {
 type TextObject struct {
 	Body       string `json:"body"`
 	PreviewURL bool   `json:"preview_url"`
+}
+
+// UnmarshalJSON also takes preview_url as a string: Meta sends it that way in
+// standby.message_echoes, even when the sender passed a boolean. One mismatch
+// would discard the whole webhook.
+func (t *TextObject) UnmarshalJSON(b []byte) error {
+	var raw struct {
+		Body       string `json:"body"`
+		PreviewURL any    `json:"preview_url"`
+	}
+	if err := json.Unmarshal(b, &raw); err != nil {
+		return err
+	}
+	t.Body = raw.Body
+	t.PreviewURL = raw.PreviewURL == true || raw.PreviewURL == "true"
+	return nil
 }
 
 type ComponentHolder interface {
